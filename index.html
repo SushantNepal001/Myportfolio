@@ -1,0 +1,2006 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Sushant Nepal</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      :root {
+        --black: #080808;
+        --white: #f5f5f0;
+        --amber: #f5a623;
+        --amber-glow: rgba(245, 166, 35, 0.15);
+        --dim: #888;
+        --dimmer: #444;
+        --border: rgba(255, 255, 255, 0.07);
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        background: var(--black);
+        color: var(--white);
+        font-family: "Inter", sans-serif;
+        overflow-x: hidden;
+        cursor: none;
+      }
+
+      /* Cursor */
+      #cur {
+        position: fixed;
+        width: 8px;
+        height: 8px;
+        background: var(--white);
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 9999;
+        transform: translate(-50%, -50%);
+        transition: background 0.2s;
+      }
+      #cur-ring {
+        position: fixed;
+        width: 36px;
+        height: 36px;
+        border: 1px solid rgba(245, 166, 35, 0.5);
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 9998;
+        transform: translate(-50%, -50%);
+        transition:
+          transform 0.12s ease,
+          border-color 0.2s;
+      }
+
+      /* Nav */
+      nav {
+        position: fixed;
+        top: 0;
+        width: 100%;
+        z-index: 200;
+        padding: 1.5rem 3rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: linear-gradient(to bottom, rgba(8, 8, 8, 0.9), transparent);
+        backdrop-filter: blur(2px);
+      }
+      .nav-name {
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--white);
+        text-decoration: none;
+        opacity: 0;
+        animation: fadeIn 1s 3.5s forwards;
+      }
+      .nav-links {
+        display: flex;
+        gap: 2rem;
+        opacity: 0;
+        animation: fadeIn 1s 3.5s forwards;
+      }
+      .nav-links a {
+        font-size: 0.68rem;
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--dim);
+        text-decoration: none;
+        transition: color 0.3s;
+      }
+      .nav-links a:hover {
+        color: var(--white);
+      }
+
+      /* Grid overlay */
+      .grid {
+        position: fixed;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.012) 1px, transparent 1px),
+          linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0.012) 1px,
+            transparent 1px
+          );
+        background-size: 80px 80px;
+        pointer-events: none;
+        z-index: 0;
+      }
+      canvas#bg {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0;
+        animation: fadeIn 2s 1s forwards;
+      }
+
+      /* ── HERO ── */
+      #hero {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: auto auto;
+        justify-content: center;
+        align-items: center;
+        padding: 0 3rem;
+        position: relative;
+        overflow: hidden;
+        gap: clamp(2.5rem, 6vw, 6rem);
+        max-width: 1500px;
+        margin: 0 auto;
+      }
+      .hero-content {
+        position: relative;
+        z-index: 1;
+        max-width: 640px;
+      }
+      .hero-tag {
+        font-size: 0.65rem;
+        font-weight: 600;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--amber);
+        opacity: 0;
+        animation: fadeIn 1s 0.2s forwards;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+      .hero-tag::before {
+        content: "";
+        display: block;
+        width: 28px;
+        height: 1px;
+        background: var(--amber);
+      }
+      .hero-line {
+        display: block;
+        font-size: clamp(3rem, 8vw, 7rem);
+        font-weight: 800;
+        line-height: 0.95;
+        letter-spacing: -0.03em;
+      }
+      .hero-line.amber {
+        color: var(--amber);
+        text-shadow: 0 0 80px rgba(245, 166, 35, 0.3);
+      }
+      .letter {
+        display: inline-block;
+        opacity: 0;
+      }
+      .amber-line {
+        width: 0;
+        height: 1px;
+        background: linear-gradient(90deg, var(--amber), transparent);
+        margin: 2rem 0;
+        opacity: 0;
+        animation: lineGrow 1.2s 3s ease forwards;
+      }
+      .hero-sub {
+        opacity: 0;
+        animation: fadeUp 1s 3.2s ease forwards;
+        margin-bottom: 2rem;
+      }
+      .hero-sub p {
+        font-size: 0.88rem;
+        color: var(--dim);
+        letter-spacing: 0.04em;
+        line-height: 1.9;
+        max-width: 420px;
+      }
+      .hero-sub span {
+        color: var(--white);
+      }
+      .hero-btns {
+        display: flex;
+        gap: 1rem;
+        opacity: 0;
+        animation: fadeUp 1s 3.5s ease forwards;
+        flex-wrap: wrap;
+      }
+      .btn-ol {
+        padding: 0.7rem 1.8rem;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--white);
+        text-decoration: none;
+        transition: all 0.3s;
+        position: relative;
+        overflow: hidden;
+      }
+      .btn-ol::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: var(--amber-glow);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.3s;
+      }
+      .btn-ol:hover::before {
+        transform: scaleX(1);
+      }
+      .btn-ol:hover {
+        border-color: rgba(245, 166, 35, 0.4);
+      }
+      .btn-filled {
+        padding: 0.7rem 1.8rem;
+        background: var(--amber);
+        border: 1px solid var(--amber);
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--black);
+        text-decoration: none;
+        transition: all 0.3s;
+      }
+      .btn-filled:hover {
+        background: transparent;
+        color: var(--amber);
+      }
+      .status {
+        position: absolute;
+        bottom: 2.5rem;
+        left: 3rem;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        opacity: 0;
+        animation: fadeIn 1s 4s forwards;
+      }
+      .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #4caf50;
+        animation: pulse 2s infinite;
+      }
+      .status-txt {
+        font-size: 0.6rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--dim);
+      }
+
+      /* Skill wall */
+      #game-wrap {
+        position: relative;
+        z-index: 1;
+        opacity: 0;
+        animation: fadeIn 1s 2s forwards;
+        flex-shrink: 0;
+        width: 280px;
+      }
+      .game-title {
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--amber);
+        margin-bottom: 0.6rem;
+      }
+      .game-sarcasm {
+        font-size: 0.62rem;
+        color: var(--dim);
+        font-style: italic;
+        margin-bottom: 0.75rem;
+        min-height: 1.2em;
+        letter-spacing: 0.02em;
+      }
+      #dino {
+        width: 280px;
+        height: 300px;
+        display: block;
+      }
+      .game-hint {
+        font-size: 0.55rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--dimmer);
+        margin-top: 0.6rem;
+        text-align: center;
+      }
+
+      /* ── SECTIONS ── */
+      section {
+        position: relative;
+        z-index: 1;
+        padding: 7rem 3rem;
+      }
+      .s-label {
+        font-size: 0.6rem;
+        font-weight: 700;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--amber);
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+      .s-label::before {
+        content: "";
+        display: block;
+        width: 24px;
+        height: 1px;
+        background: var(--amber);
+      }
+      .s-title {
+        font-size: clamp(2rem, 5vw, 3.5rem);
+        font-weight: 800;
+        line-height: 1.1;
+        margin-bottom: 3rem;
+      }
+      .s-title em {
+        font-style: normal;
+        color: var(--amber);
+      }
+      .s-divider {
+        height: 1px;
+        background: var(--border);
+        margin: 0 3rem;
+      }
+
+      /* ── ABOUT ── */
+      #about .inner {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 5rem;
+        align-items: start;
+      }
+      .about-text p {
+        font-size: 0.9rem;
+        color: var(--dim);
+        line-height: 1.9;
+        margin-bottom: 1rem;
+      }
+      .about-text p span {
+        color: var(--white);
+      }
+      .about-stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-top: 2rem;
+      }
+      .astat {
+        padding: 1.25rem;
+        border: 1px solid var(--border);
+      }
+      .astat-num {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--amber);
+      }
+      .astat-lbl {
+        font-size: 0.62rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--dim);
+        margin-top: 0.25rem;
+      }
+      .about-img {
+        width: 100%;
+        aspect-ratio: 1;
+        background: linear-gradient(135deg, #111, #1a1a1a);
+        border: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 6rem;
+        position: relative;
+        overflow: hidden;
+      }
+      .about-img::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          circle at 70% 30%,
+          rgba(245, 166, 35, 0.08),
+          transparent 60%
+        );
+      }
+
+      /* ── TIMELINE ── */
+      #experience .tl {
+        position: relative;
+        padding-left: 2rem;
+        display: flex;
+        flex-direction: column;
+      }
+      #experience .tl::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1px;
+        height: 0;
+        background: linear-gradient(to bottom, var(--amber), transparent);
+        transition: height 1.4s ease;
+      }
+      #experience .tl.drawn::before {
+        height: 100%;
+      }
+      .tl-item {
+        position: relative;
+        margin-bottom: 3rem;
+        opacity: 0;
+        transform: translateX(-16px);
+        transition:
+          opacity 0.6s ease,
+          transform 0.6s ease;
+      }
+      .tl-item:last-child {
+        margin-bottom: 0;
+      }
+      .tl-item.visible {
+        opacity: 1;
+        transform: none;
+      }
+      .tl-dot {
+        position: absolute;
+        left: -2.4rem;
+        top: 0.3rem;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--black);
+        border: 1px solid var(--amber);
+        transition:
+          background 0.3s,
+          box-shadow 0.3s;
+      }
+      .tl-item.active .tl-dot {
+        background: var(--amber);
+        box-shadow: 0 0 10px rgba(245, 166, 35, 0.6);
+      }
+      .tl-year {
+        font-size: 0.62rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--amber);
+        margin-bottom: 0.4rem;
+      }
+      .tl-role {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--white);
+        margin-bottom: 0.25rem;
+      }
+      .tl-place {
+        font-size: 0.78rem;
+        color: var(--dim);
+        margin-bottom: 0.5rem;
+      }
+      .tl-desc {
+        font-size: 0.82rem;
+        color: var(--dimmer);
+        line-height: 1.8;
+        max-width: 520px;
+      }
+
+      /* Horizontal timeline on laptops & monitors */
+      @media (min-width: 1025px) {
+        #experience .tl {
+          flex-direction: row;
+          padding-left: 0;
+          padding-top: 2.4rem;
+          gap: 1.75rem;
+        }
+        #experience .tl::before {
+          left: 0;
+          top: 0;
+          width: 0;
+          height: 1px;
+          background: linear-gradient(
+            to right,
+            var(--amber),
+            rgba(245, 166, 35, 0.12)
+          );
+          transition: width 1.6s ease;
+        }
+        #experience .tl.drawn::before {
+          height: 1px;
+          width: 100%;
+        }
+        .tl-item {
+          flex: 1;
+          margin-bottom: 0;
+          transform: translateY(18px);
+        }
+        .tl-item.visible {
+          transform: none;
+        }
+        .tl-dot {
+          left: 0;
+          top: -2.55rem;
+        }
+        .tl-item::after {
+          content: "";
+          position: absolute;
+          left: 3px;
+          top: -2.2rem;
+          width: 1px;
+          height: 1.9rem;
+          background: linear-gradient(
+            to bottom,
+            rgba(245, 166, 35, 0.4),
+            transparent
+          );
+        }
+        .tl-desc {
+          max-width: none;
+          font-size: 0.78rem;
+        }
+        .tl-role {
+          font-size: 0.98rem;
+        }
+      }
+
+      /* ── SKILLS ── */
+      #skills .sk-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+        gap: 0.75rem;
+      }
+      .sk-chip {
+        padding: 0.9rem 1rem;
+        border: 1px solid var(--border);
+        font-size: 0.72rem;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        color: var(--dim);
+        transition: all 0.3s;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        position: relative;
+        overflow: hidden;
+      }
+      .sk-chip::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: var(--amber-glow);
+        transform: scaleY(0);
+        transform-origin: bottom;
+        transition: transform 0.3s;
+      }
+      .sk-chip:hover::before {
+        transform: scaleY(1);
+      }
+      .sk-chip:hover {
+        color: var(--white);
+        border-color: rgba(245, 166, 35, 0.3);
+      }
+      .sk-chip span {
+        font-size: 1.2rem;
+      }
+      .sk-cats {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        margin-bottom: 2rem;
+      }
+      .sk-cat {
+        padding: 0.4rem 1rem;
+        border: 1px solid var(--border);
+        font-size: 0.62rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--dim);
+        cursor: none;
+        transition: all 0.3s;
+      }
+      .sk-cat.active,
+      .sk-cat:hover {
+        border-color: var(--amber);
+        color: var(--amber);
+      }
+
+      /* ── PROJECTS ── */
+      #projects .proj-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1px;
+        border: 1px solid var(--border);
+      }
+      .proj-card {
+        padding: 2rem;
+        border-right: 1px solid var(--border);
+        position: relative;
+        overflow: hidden;
+        transition: all 0.4s;
+        cursor: none;
+      }
+      .proj-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          135deg,
+          rgba(245, 166, 35, 0.05),
+          transparent
+        );
+        opacity: 0;
+        transition: opacity 0.4s;
+      }
+      .proj-card:hover::before {
+        opacity: 1;
+      }
+      .proj-card:hover {
+        background: rgba(255, 255, 255, 0.02);
+      }
+      .proj-num {
+        font-size: 0.6rem;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        color: var(--dimmer);
+        margin-bottom: 1.25rem;
+      }
+      .proj-emoji {
+        font-size: 2rem;
+        margin-bottom: 1rem;
+        display: block;
+      }
+      .proj-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin-bottom: 0.75rem;
+        line-height: 1.3;
+      }
+      .proj-desc {
+        font-size: 0.8rem;
+        color: var(--dim);
+        line-height: 1.8;
+        margin-bottom: 1.5rem;
+      }
+      .proj-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+      }
+      .ptag {
+        font-size: 0.58rem;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding: 0.25rem 0.65rem;
+        border: 1px solid var(--border);
+        color: var(--dimmer);
+        transition: all 0.3s;
+      }
+      .proj-card:hover .ptag {
+        border-color: rgba(245, 166, 35, 0.3);
+        color: var(--amber);
+      }
+      .proj-arrow {
+        position: absolute;
+        top: 2rem;
+        right: 2rem;
+        font-size: 0.9rem;
+        color: var(--dimmer);
+        transition: all 0.3s;
+        opacity: 0;
+      }
+      .proj-card:hover .proj-arrow {
+        opacity: 1;
+        color: var(--amber);
+        transform: translate(3px, -3px);
+      }
+
+      /* ── CONTACT ── */
+      #contact .ct-inner {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 5rem;
+        align-items: center;
+      }
+      .ct-big {
+        font-size: clamp(2.5rem, 6vw, 5rem);
+        font-weight: 800;
+        line-height: 1.1;
+      }
+      .ct-big em {
+        font-style: normal;
+        color: var(--amber);
+      }
+      .ct-links {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+      .ct-link {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem 1.25rem;
+        border: 1px solid var(--border);
+        color: var(--dim);
+        text-decoration: none;
+        font-size: 0.8rem;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        transition: all 0.3s;
+      }
+      .ct-link:hover {
+        border-color: rgba(245, 166, 35, 0.4);
+        color: var(--white);
+        background: rgba(245, 166, 35, 0.04);
+      }
+      .ct-link svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+        color: var(--amber);
+      }
+
+      /* Footer */
+      footer {
+        padding: 2rem 3rem;
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: relative;
+        z-index: 1;
+      }
+      footer p {
+        font-size: 0.6rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--dimmer);
+      }
+
+      /* ── CHATBOT ── */
+      #chat-btn {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        z-index: 500;
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: var(--amber);
+        border: none;
+        cursor: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 30px rgba(245, 166, 35, 0.35);
+        transition: all 0.3s;
+      }
+      #chat-btn:hover {
+        transform: scale(1.1);
+        box-shadow: 0 0 50px rgba(245, 166, 35, 0.5);
+      }
+      #chat-btn svg {
+        width: 22px;
+        height: 22px;
+        color: var(--black);
+      }
+      #chat-panel {
+        position: fixed;
+        bottom: 5.5rem;
+        right: 2rem;
+        z-index: 500;
+        width: 340px;
+        background: #0f0f0f;
+        border: 1px solid rgba(245, 166, 35, 0.2);
+        display: none;
+        flex-direction: column;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+      }
+      #chat-panel.open {
+        display: flex;
+      }
+      .chat-head {
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .chat-head-info {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+      .chat-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: var(--amber);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+        font-weight: 800;
+        color: var(--black);
+      }
+      .chat-head h4 {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--white);
+      }
+      .chat-head p {
+        font-size: 0.6rem;
+        color: var(--dim);
+        letter-spacing: 0.06em;
+      }
+      .chat-close {
+        background: none;
+        border: none;
+        color: var(--dim);
+        cursor: none;
+        font-size: 1.1rem;
+        line-height: 1;
+        transition: color 0.2s;
+      }
+      .chat-close:hover {
+        color: var(--white);
+      }
+      .chat-msgs {
+        flex: 1;
+        overflow-y: auto;
+        padding: 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        max-height: 320px;
+      }
+      .chat-msgs::-webkit-scrollbar {
+        width: 3px;
+      }
+      .chat-msgs::-webkit-scrollbar-thumb {
+        background: var(--border);
+      }
+      .msg {
+        max-width: 85%;
+        padding: 0.65rem 0.9rem;
+        font-size: 0.78rem;
+        line-height: 1.6;
+      }
+      .msg.bot {
+        align-self: flex-start;
+        background: #1a1a1a;
+        color: var(--white);
+        border: 1px solid var(--border);
+      }
+      .msg.user {
+        align-self: flex-end;
+        background: var(--amber);
+        color: var(--black);
+        font-weight: 500;
+      }
+      .msg.typing {
+        color: var(--dim);
+        font-style: italic;
+      }
+      .chat-suggestions {
+        padding: 0.5rem 1rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        border-top: 1px solid var(--border);
+      }
+      .sug {
+        font-size: 0.62rem;
+        font-weight: 500;
+        padding: 0.3rem 0.7rem;
+        border: 1px solid var(--border);
+        color: var(--dim);
+        cursor: none;
+        transition: all 0.2s;
+        white-space: nowrap;
+      }
+      .sug:hover {
+        border-color: rgba(245, 166, 35, 0.4);
+        color: var(--amber);
+      }
+      .chat-input-row {
+        display: flex;
+        border-top: 1px solid var(--border);
+      }
+      #chat-input {
+        flex: 1;
+        background: transparent;
+        border: none;
+        padding: 0.9rem 1rem;
+        font-size: 0.78rem;
+        color: var(--white);
+        font-family: "Inter", sans-serif;
+        outline: none;
+      }
+      #chat-input::placeholder {
+        color: var(--dimmer);
+      }
+      #chat-send {
+        background: none;
+        border: none;
+        border-left: 1px solid var(--border);
+        padding: 0 1rem;
+        color: var(--amber);
+        cursor: none;
+        font-size: 1rem;
+        transition: all 0.2s;
+      }
+      #chat-send:hover {
+        background: var(--amber-glow);
+      }
+
+      /* Reveal */
+      .reveal {
+        opacity: 0;
+        transform: translateY(24px);
+        transition:
+          opacity 0.7s ease,
+          transform 0.7s ease;
+      }
+      .reveal.visible {
+        opacity: 1;
+        transform: none;
+      }
+
+      /* Animations */
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(16px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @keyframes lineGrow {
+        from {
+          width: 0;
+          opacity: 0;
+        }
+        to {
+          width: 260px;
+          opacity: 1;
+        }
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.4);
+        }
+        50% {
+          box-shadow: 0 0 0 6px rgba(76, 175, 80, 0);
+        }
+      }
+
+      /* ── Responsive ── */
+      @media (max-width: 1024px) {
+        #hero {
+          grid-template-columns: 1fr;
+          gap: 3rem;
+          padding-top: 6rem;
+          padding-bottom: 4rem;
+        }
+        #game-wrap {
+          margin: 0 auto;
+        }
+        #about .inner {
+          gap: 3rem;
+        }
+        .s-title {
+          margin-bottom: 2.5rem;
+        }
+      }
+      @media (max-width: 768px) {
+        body {
+          cursor: auto;
+        }
+        #cur,
+        #cur-ring {
+          display: none;
+        }
+        a,
+        button,
+        .sug,
+        .sk-cat,
+        .proj-card,
+        #chat-btn {
+          cursor: pointer;
+        }
+        #chat-input {
+          cursor: text;
+        }
+        nav {
+          padding: 1.25rem 1.5rem;
+        }
+        .nav-links {
+          gap: 1.1rem;
+        }
+        .nav-links a {
+          font-size: 0.62rem;
+        }
+        section {
+          padding: 5rem 1.5rem;
+        }
+        footer {
+          padding: 2rem 1.5rem;
+        }
+        .s-divider {
+          margin: 0 1.5rem;
+        }
+        #about .inner,
+        #contact .ct-inner {
+          grid-template-columns: 1fr;
+        }
+        .about-img {
+          max-width: 300px;
+        }
+        .corner-label {
+          display: none;
+        }
+        #chat-panel {
+          width: calc(100vw - 2rem);
+          right: 1rem;
+        }
+      }
+      @media (max-width: 480px) {
+        nav {
+          padding: 1rem;
+        }
+        .nav-name {
+          font-size: 0.66rem;
+        }
+        .nav-links {
+          gap: 0.65rem;
+        }
+        .nav-links a {
+          font-size: 0.56rem;
+          letter-spacing: 0.06em;
+        }
+        section {
+          padding: 4rem 1.25rem;
+        }
+        footer {
+          padding: 1.5rem 1.25rem;
+          flex-direction: column;
+          gap: 0.5rem;
+          text-align: center;
+        }
+        .s-divider {
+          margin: 0 1.25rem;
+        }
+        #game-wrap {
+          width: 100%;
+          max-width: 300px;
+        }
+        #dino {
+          width: 100%;
+          height: auto;
+          aspect-ratio: 280/300;
+        }
+        .hero-btns {
+          flex-wrap: wrap;
+        }
+        .about-stats {
+          grid-template-columns: 1fr 1fr;
+        }
+        .ct-links {
+          margin-top: 1.5rem;
+        }
+        #chat-btn {
+          bottom: 1.25rem;
+          right: 1.25rem;
+        }
+      }
+
+      /* Corner labels */
+      .corner-label {
+        position: fixed;
+        font-size: 0.6rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--dimmer);
+        opacity: 0;
+        animation: fadeIn 1s 4s forwards;
+        z-index: 90;
+      }
+      .corner-tl {
+        top: 2rem;
+        left: 3rem;
+      }
+      .corner-tr {
+        top: 2rem;
+        right: 3rem;
+        text-align: right;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="cur"></div>
+    <div id="cur-ring"></div>
+    <div class="grid"></div>
+    <canvas id="bg"></canvas>
+
+    <nav>
+      <a href="#hero" class="nav-name">Sushant Nepal</a>
+      <div class="nav-links">
+        <a href="#about">About</a>
+        <a href="#experience">Experience</a>
+        <a href="#skills">Skills</a>
+        <a href="#projects">Work</a>
+        <a href="#contact">Contact</a>
+      </div>
+    </nav>
+
+    <div class="corner-label corner-tl">2026 — Portfolio</div>
+    <div class="corner-label corner-tr">Data · Backend · AI Research</div>
+
+    <!-- ══ HERO ══ -->
+    <section id="hero">
+      <div class="hero-content">
+        <div class="hero-tag">M.S. Computer Science · BGSU</div>
+        <span class="hero-line" id="l1"></span>
+        <span class="hero-line amber" id="l2"></span>
+        <span class="hero-line" id="l3"></span>
+        <div class="amber-line"></div>
+        <div class="hero-sub">
+          <p>
+            Master's student in Computer Science — I build reliable
+            <span>data pipelines</span>, scalable <span>backends</span>, and
+            <span>LLM-driven</span> research tools.
+          </p>
+        </div>
+        <div class="hero-btns">
+          <a href="#projects" class="btn-ol">View my work</a>
+          <a
+            href="Sushant_Nepal_Resume.pdf"
+            class="btn-ol"
+            target="_blank"
+            rel="noopener"
+            >Resume ↗</a
+          >
+          <a href="#contact" class="btn-filled">Let's talk</a>
+        </div>
+        <div class="status">
+          <div class="dot"></div>
+          <span class="status-txt">Open to roles & internships</span>
+        </div>
+      </div>
+      <div id="game-wrap">
+        <p class="game-title">The stack_</p>
+        <p class="game-sarcasm">Built one brick at a time.</p>
+        <canvas id="dino" width="280" height="300"></canvas>
+        <p class="game-hint">Skills, assembling…</p>
+      </div>
+    </section>
+
+    <div class="s-divider"></div>
+
+    <!-- ══ ABOUT ══ -->
+    <section id="about">
+      <div class="reveal">
+        <div class="s-label">About</div>
+        <h2 class="s-title">
+          Data-driven by day,<br /><em>builder</em> by instinct.
+        </h2>
+      </div>
+      <div class="inner reveal">
+        <div class="about-text">
+          <p>
+            I'm <span>Sushant Nepal</span>, a Master's student in Computer
+            Science at <span>Bowling Green State University</span>. I work where
+            data engineering, backend systems, and applied AI meet.
+          </p>
+          <p>
+            As a <span>Graduate Research Assistant & Data Analyst</span>, I
+            build data pipelines and reporting workflows in Python and SQL that
+            support analytics across 10+ university departments. Before that, I
+            shipped Spring Boot APIs and microservices for products serving
+            thousands of daily users.
+          </p>
+          <p>
+            I co-authored a published <span>IEEE paper</span> on using LLMs for
+            software vulnerability classification, and I serve as Treasurer of
+            the <span>ACM Student Chapter</span>, where I organize hackathons
+            and speaker events for the CS community.
+          </p>
+          <div class="about-stats">
+            <div class="astat">
+              <div class="astat-num">10+</div>
+              <div class="astat-lbl">Departments supported</div>
+            </div>
+            <div class="astat">
+              <div class="astat-num">1K+</div>
+              <div class="astat-lbl">Daily API users</div>
+            </div>
+            <div class="astat">
+              <div class="astat-num">1</div>
+              <div class="astat-lbl">IEEE paper published</div>
+            </div>
+            <div class="astat">
+              <div class="astat-num">40%</div>
+              <div class="astat-lbl">Prep time reduced</div>
+            </div>
+          </div>
+        </div>
+        <div class="about-img">🧑‍💻</div>
+      </div>
+    </section>
+
+    <div class="s-divider"></div>
+
+    <!-- ══ EXPERIENCE ══ -->
+    <section id="experience">
+      <div class="reveal">
+        <div class="s-label">Experience</div>
+        <h2 class="s-title">The path<br />so <em>far.</em></h2>
+      </div>
+      <div class="tl" id="timeline">
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-year">Jan 2023 — May 2023</div>
+          <div class="tl-role">Data Engineering Intern</div>
+          <div class="tl-place">Nakhshtra Techno Hub · Kathmandu</div>
+          <div class="tl-desc">
+            Built Python & SQL pipelines feeding patient and claims data into a
+            centralized PostgreSQL data mart across 3 clinics. Automated
+            verification improved data quality 30% and cut manual prep time
+            ~40%.
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-year">Jun 2023 — Dec 2024</div>
+          <div class="tl-role">Java Backend Developer Intern</div>
+          <div class="tl-place">Technociate Pvt. Ltd · Kathmandu</div>
+          <div class="tl-desc">
+            Built RESTful APIs in Java & Spring Boot serving 1K+ daily users,
+            decomposed a monolith into microservices, and integrated
+            MySQL/PostgreSQL via Spring Data JPA. Reduced defects 20% through
+            clean code and reviews.
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-year">Aug 2024 — May 2026</div>
+          <div class="tl-role">M.S. Computer Science</div>
+          <div class="tl-place">Bowling Green State University · OH</div>
+          <div class="tl-desc">
+            Graduate studies focused on data systems and applied AI. Co-authored
+            a published IEEE research paper and serve as ACM Student Chapter
+            Treasurer.
+          </div>
+        </div>
+        <div class="tl-item active">
+          <div class="tl-dot"></div>
+          <div class="tl-year">Jan 2025 — Present</div>
+          <div class="tl-role">Graduate Research Assistant — Data Analyst</div>
+          <div class="tl-place">Bowling Green State University · OH</div>
+          <div class="tl-desc">
+            Build and maintain Python & SQL data pipelines and PostgreSQL
+            reporting across 10+ departments. Automated verification scripts
+            improved report reliability 25%; present findings to non-technical
+            administrators.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="s-divider"></div>
+
+    <!-- ══ SKILLS ══ -->
+    <section id="skills">
+      <div class="reveal">
+        <div class="s-label">Skills & Tools</div>
+        <h2 class="s-title">The <em>toolkit.</em></h2>
+      </div>
+      <div class="sk-cats reveal">
+        <span class="sk-cat active" data-cat="all">All</span>
+        <span class="sk-cat" data-cat="lang">Languages</span>
+        <span class="sk-cat" data-cat="frontend">Frontend</span>
+        <span class="sk-cat" data-cat="backend">Backend & Data</span>
+        <span class="sk-cat" data-cat="ai">AI & Research</span>
+        <span class="sk-cat" data-cat="tools">Tools</span>
+      </div>
+      <div class="sk-grid reveal" id="sk-grid"></div>
+    </section>
+
+    <div class="s-divider"></div>
+
+    <!-- ══ PROJECTS ══ -->
+    <section id="projects">
+      <div class="reveal">
+        <div class="s-label">Work</div>
+        <h2 class="s-title">Things I've<br /><em>built.</em></h2>
+      </div>
+      <div class="proj-grid reveal">
+        <div class="proj-card">
+          <div class="proj-num">01</div>
+          <span class="proj-emoji">🔬</span>
+          <div class="proj-title">
+            Binary Vulnerability Detection → CWE Classification
+          </div>
+          <div class="proj-desc">
+            Co-authored a published IEEE paper using GPT-4o and a hierarchical
+            prompting framework to classify software vulnerabilities, comparing
+            plain, chain-of-thought, and hierarchical strategies across balanced
+            and imbalanced datasets.
+          </div>
+          <div class="proj-tags">
+            <span class="ptag">Python</span><span class="ptag">GPT-4o</span
+            ><span class="ptag">Prompt Engineering</span
+            ><span class="ptag">IEEE</span>
+          </div>
+          <div class="proj-arrow">↗</div>
+        </div>
+        <div class="proj-card">
+          <div class="proj-num">02</div>
+          <span class="proj-emoji">🛒</span>
+          <div class="proj-title">BGSU Marketplace</div>
+          <div class="proj-desc">
+            A full-stack campus marketplace built at Falcon Hacks. Scalable
+            React architecture with product listings, search, and user
+            interactions — clean, modular, and production-minded under hackathon
+            time constraints.
+          </div>
+          <div class="proj-tags">
+            <span class="ptag">React</span><span class="ptag">JavaScript</span
+            ><span class="ptag">REST APIs</span><span class="ptag">Git</span>
+          </div>
+          <div class="proj-arrow">↗</div>
+        </div>
+        <div class="proj-card">
+          <div class="proj-num">03</div>
+          <span class="proj-emoji">🔗</span>
+          <div class="proj-title">Institutional Analytics Data Platform</div>
+          <div class="proj-desc">
+            Data pipelines and reporting workflows powering institutional
+            analytics across 10+ departments. Automated data-governance
+            verification scripts caught quality issues and improved report
+            reliability by 25%.
+          </div>
+          <div class="proj-tags">
+            <span class="ptag">Python</span><span class="ptag">SQL</span
+            ><span class="ptag">PostgreSQL</span><span class="ptag">ETL</span>
+          </div>
+          <div class="proj-arrow">↗</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="s-divider"></div>
+
+    <!-- ══ CONTACT ══ -->
+    <section id="contact">
+      <div class="ct-inner reveal">
+        <div>
+          <div class="s-label">Contact</div>
+          <div class="ct-big">
+            Let's build<br />something<br /><em>great.</em>
+          </div>
+        </div>
+        <div>
+          <p
+            style="
+              font-size: 0.82rem;
+              color: var(--dim);
+              line-height: 1.9;
+              margin-bottom: 2rem;
+            "
+          >
+            Open to software engineering, data engineering, and AI/ML roles &
+            internships. I respond within 24 hours.
+          </p>
+          <div class="ct-links">
+            <a href="mailto:sushantnepal001@gmail.com" class="ct-link">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              >
+                <rect x="2" y="4" width="20" height="16" rx="2" />
+                <path d="m2 7 10 7 10-7" />
+              </svg>
+              sushantnepal001@gmail.com
+            </a>
+            <a href="tel:4194600401" class="ct-link">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              >
+                <path
+                  d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"
+                />
+              </svg>
+              419-460-0401
+            </a>
+            <a
+              href="https://linkedin.com/in/Sushant"
+              target="_blank"
+              rel="noopener"
+              class="ct-link"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              >
+                <path
+                  d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7H10v-7a6 6 0 0 1 6-6z"
+                />
+                <rect x="2" y="9" width="4" height="12" />
+                <circle cx="4" cy="4" r="2" />
+              </svg>
+              linkedin.com/in/Sushant
+            </a>
+            <a
+              href="https://github.com/SushantNepal001"
+              target="_blank"
+              rel="noopener"
+              class="ct-link"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              >
+                <path
+                  d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"
+                />
+              </svg>
+              github.com/SushantNepal001
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>© 2026 Sushant Nepal</p>
+      <p>Built with intention.</p>
+    </footer>
+
+    <!-- ══ CHATBOT ══ -->
+    <button id="chat-btn" onclick="toggleChat()">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <path
+          d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+        />
+      </svg>
+    </button>
+    <div id="chat-panel">
+      <div class="chat-head">
+        <div class="chat-head-info">
+          <div class="chat-avatar">S</div>
+          <div>
+            <h4>Sushant's Assistant</h4>
+            <p>Ask me anything about Sushant</p>
+          </div>
+        </div>
+        <button class="chat-close" onclick="toggleChat()">✕</button>
+      </div>
+      <div class="chat-msgs" id="chat-msgs"></div>
+      <div class="chat-suggestions">
+        <span class="sug" onclick="askSug(this)">What projects?</span>
+        <span class="sug" onclick="askSug(this)">Skills & tools</span>
+        <span class="sug" onclick="askSug(this)">Take me to work</span>
+        <span class="sug" onclick="askSug(this)">Available to hire?</span>
+      </div>
+      <div class="chat-input-row">
+        <input
+          id="chat-input"
+          placeholder="Ask me anything…"
+          onkeydown="if (event.key === 'Enter') sendChat();"
+        />
+        <button id="chat-send" onclick="sendChat()">→</button>
+      </div>
+    </div>
+
+    <script>
+      // ── Cursor ──
+      const cur = document.getElementById("cur"),
+        ring = document.getElementById("cur-ring");
+      let mx = 0,
+        my = 0,
+        rx = 0,
+        ry = 0;
+      document.addEventListener("mousemove", (e) => {
+        mx = e.clientX;
+        my = e.clientY;
+        cur.style.left = mx + "px";
+        cur.style.top = my + "px";
+      });
+      (function animRing() {
+        rx += (mx - rx) * 0.12;
+        ry += (my - ry) * 0.12;
+        ring.style.left = rx + "px";
+        ring.style.top = ry + "px";
+        requestAnimationFrame(animRing);
+      })();
+      function bindHover(el) {
+        el.addEventListener("mouseenter", () => {
+          ring.style.transform = "translate(-50%,-50%) scale(1.8)";
+          ring.style.borderColor = "rgba(245,166,35,.8)";
+        });
+        el.addEventListener("mouseleave", () => {
+          ring.style.transform = "translate(-50%,-50%) scale(1)";
+          ring.style.borderColor = "rgba(245,166,35,.5)";
+        });
+      }
+      document
+        .querySelectorAll("a,button,.sug,.sk-cat,.proj-card")
+        .forEach(bindHover);
+
+      // ── Letter scatter ──
+      function scatter(id, text, base) {
+        const el = document.getElementById(id);
+        el.innerHTML = "";
+        [...text].forEach((ch, i) => {
+          const s = document.createElement("span");
+          s.className = "letter";
+          s.textContent = ch === " " ? "\u00A0" : ch;
+          const sx = (Math.random() - 0.5) * 320,
+            sy = (Math.random() - 0.5) * 200,
+            rot = (Math.random() - 0.5) * 45;
+          s.style.cssText = `transform:translate(${sx}px,${sy}px) rotate(${rot}deg);opacity:0;transition:transform ${0.6 + Math.random() * 0.4}s cubic-bezier(.23,1,.32,1) ${base + i * 60}ms,opacity .4s ease ${base + i * 60}ms`;
+          el.appendChild(s);
+          setTimeout(() => {
+            s.style.opacity = "1";
+            s.style.transform = "none";
+          }, 80);
+        });
+      }
+      setTimeout(() => {
+        scatter("l1", "I build", 0);
+        scatter("l2", "things that", 200);
+        scatter("l3", "matter.", 400);
+      }, 300);
+
+      // ── Background canvas ──
+      const cv = document.getElementById("bg"),
+        ctx = cv.getContext("2d");
+      let W, H;
+      function rsz() {
+        W = cv.width = innerWidth;
+        H = cv.height = innerHeight;
+      }
+      rsz();
+      window.addEventListener("resize", rsz);
+      const shapes = [];
+      for (let i = 0; i < 16; i++)
+        shapes.push({
+          t: "line",
+          x: Math.random(),
+          y: Math.random(),
+          len: 40 + Math.random() * 140,
+          a: Math.random() * Math.PI,
+          vx: (Math.random() - 0.5) * 0.00014,
+          vy: (Math.random() - 0.5) * 0.00012,
+          va: (Math.random() - 0.5) * 0.0003,
+          al: 0.04 + Math.random() * 0.1,
+          am: Math.random() < 0.18,
+        });
+      for (let i = 0; i < 10; i++)
+        shapes.push({
+          t: "circ",
+          x: Math.random(),
+          y: Math.random(),
+          r: 20 + Math.random() * 80,
+          vx: (Math.random() - 0.5) * 0.0001,
+          vy: (Math.random() - 0.5) * 0.0001,
+          al: 0.03 + Math.random() * 0.08,
+          am: Math.random() < 0.2,
+        });
+      for (let i = 0; i < 28; i++)
+        shapes.push({
+          t: "dot",
+          x: Math.random(),
+          y: Math.random(),
+          r: 1 + Math.random() * 2,
+          vx: (Math.random() - 0.5) * 0.0001,
+          vy: (Math.random() - 0.5) * 0.0001,
+          al: 0.08 + Math.random() * 0.2,
+          am: Math.random() < 0.25,
+        });
+      (function draw() {
+        ctx.clearRect(0, 0, W, H);
+        shapes.forEach((s) => {
+          s.x += s.vx;
+          s.y += s.vy;
+          if (s.a !== undefined) s.a += s.va || 0;
+          if (s.x < -0.2) s.x = 1.2;
+          if (s.x > 1.2) s.x = -0.2;
+          if (s.y < -0.2) s.y = 1.2;
+          if (s.y > 1.2) s.y = -0.2;
+          const c = s.am
+            ? `rgba(245,166,35,${s.al})`
+            : `rgba(245,245,240,${s.al})`;
+          ctx.strokeStyle = c;
+          ctx.fillStyle = c;
+          ctx.lineWidth = 0.5;
+          if (s.t === "line") {
+            ctx.save();
+            ctx.translate(s.x * W, s.y * H);
+            ctx.rotate(s.a);
+            ctx.beginPath();
+            ctx.moveTo(-s.len / 2, 0);
+            ctx.lineTo(s.len / 2, 0);
+            ctx.stroke();
+            ctx.restore();
+          } else if (s.t === "circ") {
+            ctx.beginPath();
+            ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
+            ctx.stroke();
+          } else {
+            ctx.beginPath();
+            ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+        requestAnimationFrame(draw);
+      })();
+
+      // ── Skill Wall Animation ──
+      (function () {
+        const cvw = document.getElementById("dino"),
+          c = cvw.getContext("2d");
+        const WW = cvw.width,
+          HH = cvw.height;
+        const SKILLS = [
+          "Java",
+          "Python",
+          "JavaScript",
+          "TypeScript",
+          "SQL",
+          "React",
+          "Spring Boot",
+          "Node.js",
+          "PostgreSQL",
+          "MySQL",
+          "GPT-4o",
+          "Microservices",
+          "REST APIs",
+          "Docker",
+          "Git",
+          "Linux",
+          "Power BI",
+          "dbt",
+        ];
+        const PAD = 6,
+          FONT = "600 11px Inter",
+          LINE_H = 30;
+        c.font = FONT;
+        const bricks = SKILLS.map((s) => ({
+          label: s,
+          w: c.measureText(s).width + 22,
+          h: LINE_H,
+          fx: 0,
+          fy: 0,
+          x: 0,
+          y: 0,
+          vy: 0,
+          alpha: 0,
+          placed: false,
+          dropping: false,
+          amber: Math.random() < 0.22,
+        }));
+        let cx = PAD,
+          cy = PAD;
+        bricks.forEach((b) => {
+          if (cx + b.w + PAD > WW) {
+            cx = PAD;
+            cy += LINE_H + PAD;
+          }
+          b.fx = cx;
+          b.fy = cy;
+          cx += b.w + PAD;
+        });
+        let dropIdx = 0,
+          lastDrop = 0,
+          rafId;
+        const DROP_INTERVAL = 150;
+        function initPositions() {
+          bricks.forEach((b) => {
+            b.x = b.fx;
+            b.y = -LINE_H - Math.random() * 100;
+            b.vy = 0;
+            b.alpha = 0;
+            b.placed = false;
+            b.dropping = false;
+            b.amber = Math.random() < 0.22;
+          });
+          dropIdx = 0;
+          lastDrop = 0;
+        }
+        initPositions();
+        function drawWall(ts) {
+          rafId = requestAnimationFrame(drawWall);
+          c.clearRect(0, 0, WW, HH);
+          if (dropIdx < bricks.length && ts - lastDrop > DROP_INTERVAL) {
+            bricks[dropIdx].dropping = true;
+            dropIdx++;
+            lastDrop = ts;
+          }
+          bricks.forEach((b) => {
+            if (!b.dropping) return;
+            if (!b.placed) {
+              b.vy += 0.7;
+              b.y += b.vy;
+              if (b.y >= b.fy) {
+                b.y = b.fy;
+                b.vy *= -0.28;
+                if (Math.abs(b.vy) < 0.8) {
+                  b.vy = 0;
+                  b.placed = true;
+                }
+              }
+              b.alpha = Math.min(1, b.alpha + 0.09);
+            }
+            c.globalAlpha = b.alpha;
+            c.fillStyle = b.amber
+              ? "rgba(245,166,35,0.12)"
+              : "rgba(255,255,255,0.04)";
+            c.fillRect(b.x, b.y, b.w, b.h);
+            c.strokeStyle = b.amber
+              ? "rgba(245,166,35,0.5)"
+              : "rgba(255,255,255,0.08)";
+            c.lineWidth = 1;
+            c.strokeRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1);
+            c.fillStyle = b.amber ? "#F5A623" : "rgba(245,245,240,0.75)";
+            c.font = FONT;
+            c.textBaseline = "middle";
+            c.fillText(b.label, b.x + 11, b.y + b.h / 2);
+            c.globalAlpha = 1;
+          });
+          if (dropIdx >= bricks.length && bricks.every((b) => b.placed)) {
+            cancelAnimationFrame(rafId);
+            setTimeout(() => {
+              initPositions();
+              rafId = requestAnimationFrame(drawWall);
+            }, 3000);
+          }
+        }
+        setTimeout(() => {
+          rafId = requestAnimationFrame(drawWall);
+        }, 2300);
+      })();
+
+      // ── Skills ──
+      const skills = [
+        { n: "Java", e: "☕", cat: "lang" },
+        { n: "Python", e: "🐍", cat: "lang" },
+        { n: "JavaScript", e: "🟨", cat: "lang" },
+        { n: "TypeScript", e: "📘", cat: "lang" },
+        { n: "SQL", e: "🗃️", cat: "lang" },
+        { n: "Bash", e: "💻", cat: "lang" },
+        { n: "React", e: "⚛️", cat: "frontend" },
+        { n: "HTML", e: "🧱", cat: "frontend" },
+        { n: "CSS", e: "🎨", cat: "frontend" },
+        { n: "State Mgmt", e: "🔄", cat: "frontend" },
+        { n: "REST APIs", e: "🔌", cat: "frontend" },
+        { n: "Spring Boot", e: "🍃", cat: "backend" },
+        { n: "Microservices", e: "🧩", cat: "backend" },
+        { n: "Node.js", e: "🟢", cat: "backend" },
+        { n: "PostgreSQL", e: "🐘", cat: "backend" },
+        { n: "MySQL", e: "🐬", cat: "backend" },
+        { n: "ETL Pipelines", e: "🔧", cat: "backend" },
+        { n: "dbt", e: "📦", cat: "backend" },
+        { n: "GPT-4o", e: "🤖", cat: "ai" },
+        { n: "Prompt Eng.", e: "💬", cat: "ai" },
+        { n: "LLM Evaluation", e: "📊", cat: "ai" },
+        { n: "Vuln. Classify", e: "🛡️", cat: "ai" },
+        { n: "Git", e: "📁", cat: "tools" },
+        { n: "Docker", e: "🐳", cat: "tools" },
+        { n: "Linux", e: "🐧", cat: "tools" },
+        { n: "Power BI", e: "📈", cat: "tools" },
+        { n: "Jira", e: "📋", cat: "tools" },
+        { n: "Excel", e: "📗", cat: "tools" },
+      ];
+      function renderSkills(cat) {
+        const g = document.getElementById("sk-grid");
+        g.innerHTML = "";
+        skills
+          .filter((s) => cat === "all" || s.cat === cat)
+          .forEach((s) => {
+            g.innerHTML += `<div class="sk-chip"><span>${s.e}</span>${s.n}</div>`;
+          });
+      }
+      renderSkills("all");
+      document.querySelectorAll(".sk-cat").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document
+            .querySelectorAll(".sk-cat")
+            .forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderSkills(btn.dataset.cat);
+        });
+      });
+
+      // ── Scroll reveal ──
+      const revObs = new IntersectionObserver(
+        (e) => {
+          e.forEach((x) => {
+            if (x.isIntersecting) x.target.classList.add("visible");
+          });
+        },
+        { threshold: 0.1 },
+      );
+      document.querySelectorAll(".reveal").forEach((r) => revObs.observe(r));
+
+      // Timeline draw
+      const tlObs = new IntersectionObserver(
+        (e) => {
+          e.forEach((x) => {
+            if (x.isIntersecting) {
+              x.target.classList.add("drawn");
+              tlObs.disconnect();
+            }
+          });
+        },
+        { threshold: 0.2 },
+      );
+      const tl = document.getElementById("timeline");
+      if (tl) tlObs.observe(tl);
+      const tlItemObs = new IntersectionObserver(
+        (e) => {
+          e.forEach((x) => {
+            if (x.isIntersecting) x.target.classList.add("visible");
+          });
+        },
+        { threshold: 0.2 },
+      );
+      document.querySelectorAll(".tl-item").forEach((el, i) => {
+        el.style.transitionDelay = i * 0.15 + "s";
+        tlItemObs.observe(el);
+      });
+
+      // Parallax hero
+      document.addEventListener("mousemove", (e) => {
+        const xp = (e.clientX / innerWidth - 0.5) * 10,
+          yp = (e.clientY / innerHeight - 0.5) * 6;
+        const hc = document.querySelector(".hero-content");
+        if (hc) hc.style.transform = `translate(${xp * 0.25}px,${yp * 0.25}px)`;
+      });
+
+      // ── Chatbot ──
+      const BIO = `You are Sushant Nepal's portfolio assistant. Sushant is a Master's student in Computer Science at Bowling Green State University (Aug 2024 – May 2026, Bowling Green, OH).
+Key facts:
+- Currently: Graduate Research Assistant – Data Analyst at BGSU. Builds and maintains Python & SQL data pipelines and reporting workflows supporting analytics across 10+ university departments; writes PostgreSQL queries/views; built automated data verification scripts that improved report reliability 25%; presents findings to non-technical administrators.
+- Past: Java Backend Developer Intern at Technociate Pvt. Ltd (Kathmandu, Jun 2023–Dec 2024) — built RESTful APIs with Java/Spring Boot serving 1k+ daily users, decomposed a monolith into microservices, integrated MySQL/PostgreSQL with Spring Data JPA, reduced defects 20%. Data Engineering Intern at Nakhshtra Techno Hub (Jan–May 2023) — built Python/SQL pipelines into a PostgreSQL data mart across 3 clinics, improved data quality 30%, cut manual prep time ~40%.
+- Research: Co-authored a published IEEE paper "From Binary Vulnerability Detection to CWE Classification" using GPT-4o and hierarchical prompting to classify software vulnerabilities.
+- Projects: CWE Classification research (Python, GPT-4o, prompt engineering); BGSU Marketplace, a full-stack React app built at Falcon Hacks; institutional analytics data platform.
+- Leadership: Treasurer, ACM Student Chapter at BGSU — manages chapter finances, organizes hackathons and speaker events, led a talk on AI tools for academic research.
+- Skills: Java, Python, JavaScript, TypeScript, SQL, Bash, React, Spring Boot, Microservices, Node.js, PostgreSQL, MySQL, ETL, dbt, GPT-4o, prompt engineering, Git, Docker, Linux, Power BI, Jira, Excel.
+- Contact: sushantnepal001@gmail.com, 419-460-0401, linkedin.com/in/Sushant, github.com/SushantNepal001.
+- Available for: software engineering, data engineering, and AI/ML roles & internships.
+Navigation sections on page: #about, #experience, #skills, #projects, #contact
+If the user wants to navigate somewhere, reply with a short message AND include a JSON block at the end like: {"navigate":"#projects"}
+Keep responses concise, warm, and to the point. Max 2-3 sentences.`;
+
+      let chatHistory = [];
+      let chatOpen = false;
+      function toggleChat() {
+        chatOpen = !chatOpen;
+        document
+          .getElementById("chat-panel")
+          .classList.toggle("open", chatOpen);
+        if (chatOpen && chatHistory.length === 0) {
+          addMsg(
+            "bot",
+            "Hi! I'm Sushant's assistant. Ask me about his work, skills, or experience — or say \"take me to projects\" to navigate. 👋",
+          );
+        }
+      }
+      function addMsg(role, text) {
+        const div = document.getElementById("chat-msgs");
+        const m = document.createElement("div");
+        m.className = `msg ${role}`;
+        m.textContent = text;
+        div.appendChild(m);
+        div.scrollTop = div.scrollHeight;
+        return m;
+      }
+      async function sendChat(text) {
+        const inp = document.getElementById("chat-input");
+        const msg = text || inp.value.trim();
+        if (!msg) return;
+        inp.value = "";
+        addMsg("user", msg);
+        chatHistory.push({ role: "user", content: msg });
+        const typing = addMsg("bot", "...");
+        typing.classList.add("typing");
+        try {
+          const res = await fetch("https://api.anthropic.com/v1/messages", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              model: "claude-sonnet-4-6",
+              max_tokens: 1000,
+              system: BIO,
+              messages: chatHistory,
+            }),
+          });
+          const data = await res.json();
+          const reply =
+            data.content?.[0]?.text || "Sorry, I had trouble with that.";
+          typing.remove();
+          const navMatch = reply.match(/\{"navigate":"([^"]+)"\}/);
+          const cleanReply = reply.replace(/\{"navigate":"[^"]+"\}/, "").trim();
+          addMsg("bot", cleanReply);
+          chatHistory.push({ role: "assistant", content: reply });
+          if (navMatch) {
+            setTimeout(() => {
+              document
+                .querySelector(navMatch[1])
+                ?.scrollIntoView({ behavior: "smooth" });
+            }, 600);
+          }
+        } catch (e) {
+          typing.remove();
+          addMsg(
+            "bot",
+            "I'm having trouble connecting right now. Try asking again!",
+          );
+        }
+      }
+      function askSug(el) {
+        sendChat(el.textContent);
+      }
+
+      // ── Smooth nav scrolling (offset for fixed nav) ──
+      document
+        .querySelectorAll(
+          'nav a[href^="#"], a.btn-ol[href^="#"], a.btn-filled[href^="#"]',
+        )
+        .forEach((a) => {
+          a.addEventListener("click", (e) => {
+            const href = a.getAttribute("href");
+            const target = document.querySelector(href);
+            if (target) {
+              e.preventDefault();
+              const y =
+                target.getBoundingClientRect().top + window.pageYOffset - 64;
+              window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+            }
+          });
+        });
+    </script>
+  </body>
+</html>
